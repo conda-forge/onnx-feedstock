@@ -126,9 +126,9 @@ outputs:
       version: ${{ version }}
     build:
       # No free-threaded protobuf on win-64; FindPython fails for
-      # free-threaded cross-compilation to ppc64le.
+      # free-threaded cross-compilation to ppc64le and riscv64.
       skip:
-        - is_freethreading and (win or target_platform == "linux-ppc64le")
+        - is_freethreading and (win or target_platform in ["linux-ppc64le", "linux-riscv64"])
       script:
         file: ${{ "build_onnx.bat" if win else "build_onnx.sh" }}
       dynamic_linking:
