@@ -1,8 +1,8 @@
 schema_version: 1
 
 context:
-  version: "1.23.2"
-  build_number: 4
+  version: "1.24.0"
+  build_number: 0
 
 recipe:
   name: onnx
@@ -10,7 +10,7 @@ recipe:
 
 source:
   url: https://github.com/onnx/onnx/archive/v${{ version }}.tar.gz
-  sha256: 2f23784e27d210a23b059a847c305e305034fb4a842fface3ff37283f85a2b40
+  sha256: d3ff16e69f07de9ee1447a219cf13a8a7bc20037dacf96426c22f62d2bd2eb7f
   patches:
     - patches/0001-Patch-Python-and-nanobind-cmake-config.patch
     - patches/0002-Link-protobuf-and-abseil-privately.patch
@@ -161,9 +161,9 @@ outputs:
         - ${{ pin_subpackage('libonnx', exact=True) }}
       run:
         - python
-        - ml_dtypes
-        - protobuf
-        - typing_extensions
+        - numpy >=1.26
+        - ml_dtypes >=0.5.4
+        - protobuf >=6.31.1
         - ${{ pin_subpackage('libonnx', exact=True) }}
     tests:
       - python:

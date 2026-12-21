@@ -1,7 +1,8 @@
-From 47aac9736311de194086febfae7245a6594ac82c Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Mark Harfouche <mark.harfouche@gmail.com>
 Date: Thu, 10 Sep 2026 21:49:37 -0400
-Subject: [PATCH] Define ONNX_BUILD_SHARED_LIBS when building shared libraries
+Subject: [PATCH 03/10] Define ONNX_BUILD_SHARED_LIBS when building shared
+ libraries
 
 ONNX_API only expands to a dllexport / default-visibility attribute when
 ONNX_BUILD_SHARED_LIBS (or ONNX_BUILD_MAIN_LIB) is defined; nothing in the
@@ -14,12 +15,12 @@ shared builds so the public API is exported and consumers see dllimport.
  1 file changed, 11 insertions(+)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index f882dcd..d335c43 100644
+index 82f4199..af87cec 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -540,6 +540,17 @@ add_dependencies(onnx onnx_proto)
- set_target_properties(onnx PROPERTIES CXX_VISIBILITY_PRESET hidden)
- add_onnx_global_defines(onnx)
+@@ -573,6 +573,17 @@ if(BUILD_SHARED_LIBS)
+   endif()
+ endif()
  
 +# Export the ONNX C++ API from the shared libraries. The ONNX_API attribute
 +# (see onnx/onnx_pb.h) expands to __declspec(dllexport) on Windows, and to

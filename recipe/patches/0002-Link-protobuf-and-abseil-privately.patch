@@ -1,7 +1,7 @@
-From e808f955c1a4b708296f1ce8813bb0ec364b8a8d Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Christian Bourjau <christian.bourjau@quantco.com>
 Date: Tue, 16 Jun 2026 09:51:02 +0200
-Subject: [PATCH] Link protobuf and abseil privately
+Subject: [PATCH 02/10] Link protobuf and abseil privately
 
 Co-authored-by: Mark Harfouche <mark.harfouche@gmail.com>
 Signed-off-by: Christian Bourjau <christian.bourjau@quantco.com>
@@ -10,10 +10,10 @@ Signed-off-by: Christian Bourjau <christian.bourjau@quantco.com>
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/cmake/Utils.cmake b/cmake/Utils.cmake
-index d036aa1..05ad0c2 100644
+index 0eb4c45..97b5548 100644
 --- a/cmake/Utils.cmake
 +++ b/cmake/Utils.cmake
-@@ -187,11 +187,11 @@ function(add_onnx_compile_options target)
+@@ -200,11 +200,11 @@ function(add_onnx_compile_options target)
      ${target}
      PUBLIC $<BUILD_INTERFACE:${ONNX_ROOT}> $<INSTALL_INTERFACE:include>
             $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>)

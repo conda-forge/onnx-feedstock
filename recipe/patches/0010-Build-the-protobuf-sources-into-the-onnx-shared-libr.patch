@@ -1,15 +1,14 @@
-From 6a017298dcecc065be297a1ba907fb3d0d0c17c0 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Mark Harfouche <mark.harfouche@gmail.com>
 Date: Mon, 14 Sep 2026 05:06:41 -0400
-Subject: [PATCH] Build the protobuf sources into the onnx shared library only
+Subject: [PATCH 10/10] Build the protobuf sources into the onnx shared library
+ only
 
-The onnx library compiles in the objects of onnx_proto
-($<TARGET_OBJECTS:onnx_proto>), and onnx_proto is also built as a library
-of its own. As shared libraries, libonnx and libonnx_proto then both
-contain the generated onnx-ml.pb.cc, and a process that loads both
-registers onnx/onnx-ml.proto twice. On Linux, symbol interposition makes
-both copies use one descriptor table, so the second registration is a
-no-op. With macOS two-level namespaces each dylib keeps its own copy, and
+Building onnx and onnx_proto as two shared libraries that both carry the
+generated onnx-ml.pb.cc makes a process that loads both register
+onnx/onnx-ml.proto twice. On Linux, symbol interposition makes both
+copies use one descriptor table, so the second registration is a no-op.
+With macOS two-level namespaces each dylib keeps its own copy, and
 protobuf aborts while loading the second one:
 
   E descriptor_database.cc:683] File already exists in database: onnx/onnx-ml.proto
@@ -17,20 +16,22 @@ protobuf aborts while loading the second one:
 
 This aborted onnxruntime_autoep_test on osx-arm64.
 
-For shared builds, compile the protobuf sources in an OBJECT library that
-only onnx pulls in, and keep onnx_proto as an INTERFACE target that links
-onnx, so ONNX::onnx_proto remains available to consumers. Static builds
-are unchanged.
+ONNX 1.24.0 avoids the duplicate by linking onnx against a separate
+libonnx_proto instead. Keep a single shared library instead, as the
+conda-forge libonnx package has always shipped: for shared builds,
+compile the protobuf sources in an OBJECT library that only onnx pulls
+in, and keep onnx_proto as an INTERFACE target that links onnx, so
+ONNX::onnx_proto remains available to consumers.
 ---
- CMakeLists.txt      | 38 +++++++++++++++++++++++++++-----------
- cmake/summary.cmake |  8 ++++----
- 2 files changed, 31 insertions(+), 15 deletions(-)
+ CMakeLists.txt      | 55 +++++++++++++++++++++++----------------------
+ cmake/summary.cmake |  8 +++----
+ 2 files changed, 32 insertions(+), 31 deletions(-)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index ab5a164..e1c7523 100644
+index 6085fe4..cd2a9f1 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -531,19 +531,35 @@ endif()
+@@ -549,36 +549,37 @@ endif()
  
  # Compile the generated .pb.cc sources in exactly one target: Xcode's build
  # system rejects a protoc custom command shared across several targets. Since
@@ -62,20 +63,38 @@ index ab5a164..e1c7523 100644
 +add_dependencies(${ONNX_PROTO_OBJECTS_TARGET} onnx_proto_headers)
  
  # Core library. Hand-written sources come from target_sources(onnx ...) in the
- # subdirectories; the protobuf objects are pulled in from onnx_proto.
--add_library(onnx $<TARGET_OBJECTS:onnx_proto>)
+-# subdirectories. onnx links onnx_proto rather than embedding its objects:
+-# both targets are installed and exported, so embedding puts a second copy of
+-# the generated descriptors into any process that ends up with both libraries.
+-# Protobuf aborts on the second registration of the same file name with
+-# "File already exists in database: onnx/onnx-ml.proto".
+-add_library(onnx)
++# subdirectories; the protobuf objects are pulled in from onnx_proto.
 +add_library(onnx $<TARGET_OBJECTS:${ONNX_PROTO_OBJECTS_TARGET}>)
  add_subdirectory(onnx)
+-target_link_libraries(onnx PUBLIC onnx_proto)
 -add_dependencies(onnx onnx_proto)
+-set_target_properties(onnx PROPERTIES CXX_VISIBILITY_PRESET hidden)
+-add_onnx_global_defines(onnx)
 +add_dependencies(onnx ${ONNX_PROTO_OBJECTS_TARGET})
-+if(BUILD_SHARED_LIBS)
+ if(BUILD_SHARED_LIBS)
+-  # A shared onnx needs the shared onnx_proto, which is installed next to it.
+-  # Without a search path of its own, an installed libonnx only finds it via
+-  # system paths or LD_LIBRARY_PATH.
+-  if(APPLE)
+-    set_property(TARGET onnx APPEND PROPERTY INSTALL_RPATH "@loader_path")
+-  elseif(UNIX)
+-    set_property(TARGET onnx APPEND PROPERTY INSTALL_RPATH "$ORIGIN")
+-  endif()
 +  add_library(onnx_proto INTERFACE)
 +  target_link_libraries(onnx_proto INTERFACE onnx)
-+endif()
- set_target_properties(onnx PROPERTIES CXX_VISIBILITY_PRESET hidden)
- add_onnx_global_defines(onnx)
+ endif()
++set_target_properties(onnx PROPERTIES CXX_VISIBILITY_PRESET hidden)
++add_onnx_global_defines(onnx)
  
-@@ -555,7 +571,7 @@ add_onnx_global_defines(onnx)
+ # Export the ONNX C++ API from the shared libraries. The ONNX_API attribute
+ # (see onnx/onnx_pb.h) expands to __declspec(dllexport) on Windows, and to
+@@ -588,7 +589,7 @@ endif()
  # exported, without leaking the macro to dependent targets.
  if(BUILD_SHARED_LIBS)
    target_compile_definitions(onnx PRIVATE ONNX_BUILD_SHARED_LIBS)
@@ -84,7 +103,7 @@ index ab5a164..e1c7523 100644
  endif()
  
  if(ONNX_BUILD_PYTHON)
-@@ -591,7 +607,7 @@ if(ONNX_BUILD_PYTHON)
+@@ -624,7 +625,7 @@ if(ONNX_BUILD_PYTHON)
    endif()
  endif()
  
