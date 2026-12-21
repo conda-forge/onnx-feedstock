@@ -1,7 +1,7 @@
-From 95f24e674088853c9e94b19152894c03fc124f67 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Mark Harfouche <mark.harfouche@gmail.com>
 Date: Sun, 13 Sep 2026 18:35:34 -0400
-Subject: [PATCH] Annotate the remaining public C++ API with ONNX_API
+Subject: [PATCH 08/10] Annotate the remaining public C++ API with ONNX_API
 
 With the shared ONNX libraries built with hidden visibility, and on
 Windows exporting only ONNX_API symbols, separate consumers failed to
@@ -67,19 +67,19 @@ own annotation.
  13 files changed, 68 insertions(+), 68 deletions(-)
 
 diff --git a/onnx/checker.h b/onnx/checker.h
-index fe88cee..63ac71e 100644
+index 37faca8..4e78b27 100644
 --- a/onnx/checker.h
 +++ b/onnx/checker.h
-@@ -18,7 +18,7 @@
- namespace ONNX_NAMESPACE::checker {
+@@ -44,7 +44,7 @@ inline constexpr std::string_view kExternalDataOutOfRange = "external-data-out-o
+ 
  // std::string member means copy may throw when allocation fails
  // NOLINTNEXTLINE(bugprone-exception-copy-constructor-throws)
 -class ValidationError final : public std::runtime_error {
 +class ONNX_API ValidationError final : public std::runtime_error {
   public:
    using std::runtime_error::runtime_error;
-   const char* what() const noexcept override {
-@@ -145,16 +145,16 @@ class LexicalScopeContext final {
+   // code must refer to a string that outlives the error, such as an error_code
+@@ -201,16 +201,16 @@ class LexicalScopeContext final {
  };
  
  using IR_VERSION_TYPE = decltype(Version::IR_VERSION);
@@ -106,10 +106,10 @@ index fe88cee..63ac71e 100644
      const FunctionProto& function,
      const CheckerContext& /*ctx*/,
      const LexicalScopeContext& /*parent_lex*/);
-@@ -186,13 +186,13 @@ ONNX_API void check_model(
-     bool full_check = false,
-     bool skip_opset_compatibility_check = false,
-     bool check_custom_domain = false);
+@@ -258,13 +258,13 @@ ONNX_API void check_model(
+     bool skip_opset_compatibility_check,
+     bool check_custom_domain,
+     bool check_external_data_files);
 -std::filesystem::path resolve_external_data_location(
 +ONNX_API std::filesystem::path resolve_external_data_location(
      const std::string& base_dir,
@@ -136,10 +136,10 @@ index 177d445..608166b 100644
    using std::runtime_error::runtime_error;
  
 diff --git a/onnx/defs/data_type_utils.h b/onnx/defs/data_type_utils.h
-index 126cdb4..12d2583 100644
+index ea9e8a4..0a80813 100644
 --- a/onnx/defs/data_type_utils.h
 +++ b/onnx/defs/data_type_utils.h
-@@ -38,16 +38,16 @@ class DataTypeUtils final {
+@@ -39,16 +39,16 @@ class DataTypeUtils final {
   public:
    // If the DataType input is invalid, this function will throw std::invalid_argument exception.
    // If ONNX_NO_EXCEPTIONS is set it will abort.
@@ -159,12 +159,12 @@ index 126cdb4..12d2583 100644
 +  ONNX_API static std::string ToDataTypeString(int32_t tensor_data_type);
  
   private:
-   static void FromString(const std::string& type_str, TypeProto& type_proto);
+   static void FromString(std::string_view type_str, TypeProto& type_proto);
 diff --git a/onnx/defs/math/utils.h b/onnx/defs/math/utils.h
-index d3cb30a..c2b371d 100644
+index 40a1fdd..7376cab 100644
 --- a/onnx/defs/math/utils.h
 +++ b/onnx/defs/math/utils.h
-@@ -46,9 +46,9 @@ T GetScalarValueFromTensor(const ONNX_NAMESPACE::TensorProto* t) {
+@@ -56,9 +56,9 @@ T GetScalarValueFromTensor(const ONNX_NAMESPACE::TensorProto* t) {
    }
  }
  
@@ -174,7 +174,7 @@ index d3cb30a..c2b371d 100644
 -void QLinearMatMulShapeInference(ONNX_NAMESPACE::InferenceContext& ctx);
 +ONNX_API void QLinearMatMulShapeInference(ONNX_NAMESPACE::InferenceContext& ctx);
  
- int64_t MathOpTwoIntegers(const std::string& op_type, int64_t a, int64_t b);
+ int64_t MathOpTwoIntegers(std::string_view op_type, int64_t a, int64_t b);
  
 diff --git a/onnx/defs/printer.h b/onnx/defs/printer.h
 index 98d695f..7d225c1 100644
@@ -229,7 +229,7 @@ index 98d695f..7d225c1 100644
  template <typename ProtoType>
  std::string ProtoToString(const ProtoType& proto) {
 diff --git a/onnx/defs/schema.h b/onnx/defs/schema.h
-index 2d12374..bd59d07 100644
+index 435dc52..b992985 100644
 --- a/onnx/defs/schema.h
 +++ b/onnx/defs/schema.h
 @@ -94,20 +94,20 @@ class OpSchema;
@@ -309,7 +309,7 @@ index 2d12374..bd59d07 100644
  // Legacy macros to register schema at static initialization
  #define ONNX_OPERATOR_SCHEMA(name) ONNX_OPERATOR_SCHEMA_UNIQ_HELPER(__COUNTER__, name)
 diff --git a/onnx/defs/shape_inference.h b/onnx/defs/shape_inference.h
-index eba2024..2f61ec5 100644
+index b308358..1c0d4b8 100644
 --- a/onnx/defs/shape_inference.h
 +++ b/onnx/defs/shape_inference.h
 @@ -62,7 +62,7 @@ class GraphInferencer {
@@ -321,7 +321,7 @@ index eba2024..2f61ec5 100644
   public:
    using std::runtime_error::runtime_error;
  
-@@ -815,9 +815,9 @@ inline void mergeInDimensionInfo(
+@@ -840,9 +840,9 @@ inline void mergeInDimensionInfo(
    }
  }
  
@@ -333,7 +333,7 @@ index eba2024..2f61ec5 100644
  
  /*
  Merge the shape information from two TypeProto_Tensor instances.
-@@ -830,9 +830,9 @@ If both have shape information:
+@@ -855,9 +855,9 @@ If both have shape information:
  - Prefer target param over source param if mismatched.
  Fail if there are mismatches in number of dimensions or dimension values.
  */
@@ -345,7 +345,7 @@ index eba2024..2f61ec5 100644
  
  // Return a copy of a type, with a specified dimension removed from its shape.
  inline TypeProto RemoveIthDimensionFromShape(const TypeProto& proto, int removed_dim) {
-@@ -996,9 +996,9 @@ inline void unifyDim(Dim& dim, int64_t value) {
+@@ -1021,9 +1021,9 @@ inline void unifyDim(Dim& dim, int64_t value) {
  //    input1 shape: (2, 3, 4, 'x')
  //    input2 shape: (2, 3, 4)
  //    output shape: None
@@ -358,10 +358,10 @@ index eba2024..2f61ec5 100644
  // target-type = Union (target-type, source-type)
  // target and source are required to have the same type.
 diff --git a/onnx/defs/tensor_proto_util.cc b/onnx/defs/tensor_proto_util.cc
-index 35838f4..1d9977d 100644
+index 6be08f0..7fdf484 100644
 --- a/onnx/defs/tensor_proto_util.cc
 +++ b/onnx/defs/tensor_proto_util.cc
-@@ -35,8 +35,8 @@ int64_t RawDataElementCount(const TensorProto& tensor, size_t element_size, bool
+@@ -77,8 +77,8 @@ int64_t RawDataElementCount(const TensorProto& tensor, size_t element_size, bool
  }
  
  #define DEFINE_TO_TENSOR_ONE(type, enumType, field) \
@@ -372,7 +372,7 @@ index 35838f4..1d9977d 100644
      TensorProto t;                                  \
      t.set_data_type(enumType);                      \
      t.add_##field##_data(value);                    \
-@@ -44,8 +44,8 @@ int64_t RawDataElementCount(const TensorProto& tensor, size_t element_size, bool
+@@ -86,8 +86,8 @@ int64_t RawDataElementCount(const TensorProto& tensor, size_t element_size, bool
    }
  
  #define DEFINE_TO_TENSOR_LIST(type, enumType, field)            \
@@ -383,7 +383,7 @@ index 35838f4..1d9977d 100644
      TensorProto t;                                              \
      t.clear_##field##_data();                                   \
      t.set_data_type(enumType);                                  \
-@@ -57,7 +57,7 @@ int64_t RawDataElementCount(const TensorProto& tensor, size_t element_size, bool
+@@ -99,7 +99,7 @@ int64_t RawDataElementCount(const TensorProto& tensor, size_t element_size, bool
  
  #define DEFINE_PARSE_DATA(type, typed_data_fetch, tensorproto_datatype)                                            \
    template <>                                                                                                      \
@@ -393,10 +393,10 @@ index 35838f4..1d9977d 100644
        fail_shape_inference("The type of tensor: ", tensor_proto->name(), " is undefined so it cannot be parsed."); \
      } else if (tensor_proto->data_type() != (tensorproto_datatype)) {                                              \
 diff --git a/onnx/defs/tensor_proto_util.h b/onnx/defs/tensor_proto_util.h
-index 89f083b..2048dd0 100644
+index 975c056..b8d152b 100644
 --- a/onnx/defs/tensor_proto_util.h
 +++ b/onnx/defs/tensor_proto_util.h
-@@ -22,7 +22,7 @@ template <typename T>
+@@ -25,7 +25,7 @@ template <typename T>
  ONNX_API TensorProto ToTensor(const std::vector<T>& values);
  
  template <typename T>
@@ -479,7 +479,7 @@ index 5856708..854ab0d 100644
  /**
   * @brief A utility class for renaming variables during graph inlining operations.
 diff --git a/onnx/shape_inference/implementation.h b/onnx/shape_inference/implementation.h
-index 08ab521..cebac47 100644
+index 9d082d5..cba74a8 100644
 --- a/onnx/shape_inference/implementation.h
 +++ b/onnx/shape_inference/implementation.h
 @@ -145,7 +145,7 @@ struct GraphInferenceContext {
@@ -491,7 +491,7 @@ index 08ab521..cebac47 100644
   public:
    GraphInferencerImpl(GraphProto& g, GraphInferenceContext& context) : g_{&g}, context_{&context} {}
    GraphInferencerImpl(GraphProto& g, GraphInferenceContext& context, const ShapeInferenceOptions& options)
-@@ -550,7 +550,7 @@ ONNX_API void InferShapes(
+@@ -554,7 +554,7 @@ ONNX_API void InferShapes(
  /// ModelLocalFunctionsMap is a map of function id -> model local function proto
  /// All the ONNX helper utilities expect the function id == <function_proto.domain>:<function_proto.name>
  ///
@@ -500,7 +500,7 @@ index 08ab521..cebac47 100644
      const FunctionProto& func,
      const ISchemaRegistry* schema_registry,
      InferenceContext& ctx,
-@@ -563,7 +563,7 @@ void InferShapeForFunctionNode(
+@@ -567,7 +567,7 @@ void InferShapeForFunctionNode(
  /// ModelLocalFunctionsMap is a map of function id -> model local function proto
  /// All the ONNX helper utilities expect the function id == <function_proto.domain>:<function_proto.name>
  ///
@@ -509,7 +509,7 @@ index 08ab521..cebac47 100644
      const FunctionProto& func_proto,
      const std::unordered_map<std::string, int>& func_opset_imports,
      const ISchemaRegistry* schema_registry,
-@@ -587,7 +587,7 @@ void InferShapeForFunctionNode(
+@@ -591,7 +591,7 @@ void InferShapeForFunctionNode(
  /// represent an input that is present but whose type is unknown: such an input is
  /// indistinguishable, from this API's perspective, from one that is simply absent.
  ///

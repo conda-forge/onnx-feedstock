@@ -1,7 +1,7 @@
-From 063b303fec4adbb608cdd144d8818bf406d1e8f4 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Mark Harfouche <mark.harfouche@gmail.com>
 Date: Thu, 10 Sep 2026 21:47:38 -0400
-Subject: [PATCH] Link the Python module against the shared onnx library
+Subject: [PATCH 06/10] Link the Python module against the shared onnx library
 
 onnx 1.22 refuses to configure ONNX_BUILD_PYTHON=ON together with
 BUILD_SHARED_LIBS=ON and always force-loads a static onnx archive into
@@ -15,10 +15,10 @@ the whole-archive link.
  1 file changed, 11 insertions(+), 13 deletions(-)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index c5deea7..ab5a164 100644
+index 49acfa9..6085fe4 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -559,14 +559,6 @@ if(BUILD_SHARED_LIBS)
+@@ -592,14 +592,6 @@ if(BUILD_SHARED_LIBS)
  endif()
  
  if(ONNX_BUILD_PYTHON)
@@ -33,7 +33,7 @@ index c5deea7..ab5a164 100644
    # find system nanobind
    if(NOT DEFINED nanobind_DIR OR "${nanobind_DIR}" STREQUAL "")
      execute_process(
-@@ -586,11 +578,17 @@ if(ONNX_BUILD_PYTHON)
+@@ -619,11 +611,17 @@ if(ONNX_BUILD_PYTHON)
      onnx_cpp2py_export
      NB_STATIC NB_DOMAIN onnx FREE_THREADED LTO
      "${ONNX_ROOT}/onnx/cpp2py_export.cc")

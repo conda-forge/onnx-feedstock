@@ -1,7 +1,7 @@
-From 80e905bca8149072f81110d0466f6a86a7c1530d Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Mark Harfouche <mark.harfouche@gmail.com>
 Date: Thu, 10 Sep 2026 21:49:37 -0400
-Subject: [PATCH] Make ONNX_API resolve to dllimport for shared-library
+Subject: [PATCH 07/10] Make ONNX_API resolve to dllimport for shared-library
  consumers
 
 On MSVC, ONNX_IMPORT (and therefore ONNX_API when ONNX is not being
@@ -30,7 +30,7 @@ off every function a consumer's translation units define:
  3 files changed, 33 insertions(+), 21 deletions(-)
 
 diff --git a/onnx/defs/function.h b/onnx/defs/function.h
-index 57b61dc..79fe272 100644
+index 7f8b7ac..06d8749 100644
 --- a/onnx/defs/function.h
 +++ b/onnx/defs/function.h
 @@ -93,12 +93,12 @@ class FunctionBodyHelper {
@@ -109,7 +109,7 @@ index 57b61dc..79fe272 100644
      constant_op += " = Constant()";
      auto tensor = ToTensor(values);
 diff --git a/onnx/defs/schema.h b/onnx/defs/schema.h
-index 997bbf5..2d12374 100644
+index 558f346..435dc52 100644
 --- a/onnx/defs/schema.h
 +++ b/onnx/defs/schema.h
 @@ -1283,7 +1283,9 @@ ONNX_API void DeregisterSchema(const std::string& op_type, int version, const st
